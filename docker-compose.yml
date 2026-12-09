@@ -1,0 +1,16 @@
+services:
+  app:
+    build: .
+    container_name: taskflow
+    ports:
+      - "3000:3000"
+    environment:
+      # SQLite file inside the named volume, so boards survive restarts.
+      DATABASE_URL: "file:/data/taskflow.db"
+      PORT: "3000"
+    volumes:
+      - taskflow-data:/data
+    restart: unless-stopped
+
+volumes:
+  taskflow-data:
