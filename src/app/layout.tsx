@@ -17,6 +17,28 @@ export const metadata: Metadata = {
   title: "Taskflow — Kanban boards for your team",
   description:
     "Taskflow is a full-stack Kanban app: boards, columns and cards with drag & drop, filters and credential-based authentication.",
+  openGraph: {
+    title: "Taskflow — Kanban boards for your team",
+    description:
+      "Taskflow is a full-stack Kanban app: boards, columns and cards with drag & drop, filters and credential-based authentication.",
+    type: "website",
+    url: "https://taskflow-dusky-alpha.vercel.app",
+    images: [
+      {
+        url: "https://taskflow-dusky-alpha.vercel.app/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: "Taskflow — Kanban boards for your team",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Taskflow — Kanban boards for your team",
+    description:
+      "Taskflow is a full-stack Kanban app: boards, columns and cards with drag & drop, filters and credential-based authentication.",
+    images: ["https://taskflow-dusky-alpha.vercel.app/og-image.png"],
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
