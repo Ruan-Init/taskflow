@@ -1,26 +1,110 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/*
+ * Taskflow visual identity — "calm productivity"
+ * Warm paper neutrals + a deep spruce/emerald accent. Fraunces for display
+ * type, Inter for UI text. Dark mode is a deep pine green, not pure black.
+ */
+@theme {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  /* Warm paper neutrals (light mode surfaces) */
+  --color-cream-50: #f8f7f3;
+  --color-cream-100: #f1efe8;
+  --color-cream-200: #e5e2d6;
+  --color-cream-300: #d3cfbf;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  /* Spruce — the brand accent (emerald / green-teal) */
+  --color-brand-50: #edf7f2;
+  --color-brand-100: #d6ecdf;
+  --color-brand-200: #b0d9c4;
+  --color-brand-300: #7dbfa5;
+  --color-brand-400: #4ba186;
+  --color-brand-500: #2f856e;
+  --color-brand-600: #226a59;
+  --color-brand-700: #1c5548;
+  --color-brand-800: #18443b;
+  --color-brand-900: #143830;
+  --color-brand-950: #071f1a;
+
+  /* Pine — deep green surfaces used in dark mode */
+  --color-pine-950: #0a1512;
+  --color-pine-900: #101f1b;
+  --color-pine-800: #1a2c26;
+  --color-pine-700: #243a32;
+
+  --animate-fade-up: fade-up 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-fade-in: fade-in 0.25s ease-out both;
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
   }
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--color-cream-50);
+  color: var(--color-stone-900);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+@media (prefers-color-scheme: dark) {
+  body {
+    background-color: var(--color-pine-950);
+    color: var(--color-stone-100);
+  }
+}
+
+::selection {
+  background: var(--color-brand-200);
+  color: var(--color-brand-950);
+}
+
+/* Slim, quiet scrollbars that match the theme */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-cream-300) transparent;
+}
+
+@media (prefers-color-scheme: dark) {
+  * {
+    scrollbar-color: var(--color-pine-700) transparent;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-cream-300);
+  border-radius: 999px;
+}
+
+@media (prefers-color-scheme: dark) {
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-pine-700);
+  }
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
 }

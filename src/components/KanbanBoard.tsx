@@ -28,10 +28,27 @@ import {
 } from "@/lib/actions";
 
 const PRIORITY_STYLE: Record<Priority, string> = {
-  LOW: "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300",
-  MEDIUM: "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300",
-  HIGH: "bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300",
+  LOW: "bg-brand-100 text-brand-800 ring-brand-300/70 dark:bg-brand-900/60 dark:text-brand-200 dark:ring-brand-700",
+  MEDIUM:
+    "bg-amber-100 text-amber-800 ring-amber-300/70 dark:bg-amber-950/70 dark:text-amber-200 dark:ring-amber-800",
+  HIGH: "bg-rose-100 text-rose-800 ring-rose-300/70 dark:bg-rose-950/70 dark:text-rose-200 dark:ring-rose-800",
 };
+
+const PRIORITY_BORDER: Record<Priority, string> = {
+  LOW: "border-l-brand-400",
+  MEDIUM: "border-l-amber-400",
+  HIGH: "border-l-rose-400",
+};
+
+/* Calm, muted dots that give each column its own quiet identity */
+const COLUMN_DOTS = [
+  "bg-brand-500",
+  "bg-amber-500",
+  "bg-sky-500",
+  "bg-violet-400",
+  "bg-rose-400",
+  "bg-lime-600",
+];
 
 type Props = { boardId: string; columns: ColumnWithCards[] };
 
@@ -108,14 +125,14 @@ export default function KanbanBoard({ boardId, columns }: Props) {
   return (
     <div className="flex flex-1 flex-col">
       {/* Filters */}
-      <div className="flex flex-wrap items-center gap-3 border-b border-zinc-200 bg-white px-6 py-3 dark:border-zinc-800 dark:bg-zinc-900">
+      <div className="sticky top-[53px] z-10 flex flex-wrap items-center gap-3 border-b border-stone-200/80 bg-cream-50/85 px-6 py-3 backdrop-blur-md dark:border-pine-800 dark:bg-pine-950/85">
         <input
           type="search"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search cards…"
           aria-label="Search cards"
-          className="min-w-48 flex-1 rounded-lg border border-zinc-300 bg-transparent px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30 sm:max-w-xs dark:border-zinc-700"
+          className="min-w-48 flex-1 rounded-full border border-stone-300 bg-white px-4 py-2 text-sm shadow-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30 sm:max-w-xs dark:border-pine-700 dark:bg-pine-900"
         />
         <select
           value={priorityFilter}
@@ -123,7 +140,7 @@ export default function KanbanBoard({ boardId, columns }: Props) {
             setPriorityFilter(e.target.value as "ALL" | Priority)
           }
           aria-label="Filter by priority"
-          className="rounded-lg border border-zinc-300 bg-transparent px-3 py-2 text-sm outline-none focus:border-indigo-500 dark:border-zinc-700 dark:bg-zinc-900"
+          className="rounded-full border border-stone-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30 dark:border-pine-700 dark:bg-pine-900"
         >
           <option value="ALL">All priorities</option>
           <option value="LOW">Low</option>
@@ -134,7 +151,7 @@ export default function KanbanBoard({ boardId, columns }: Props) {
           value={assigneeFilter}
           onChange={(e) => setAssigneeFilter(e.target.value)}
           aria-label="Filter by assignee"
-          className="rounded-lg border border-zinc-300 bg-transparent px-3 py-2 text-sm outline-none focus:border-indigo-500 dark:border-zinc-700 dark:bg-zinc-900"
+          className="rounded-full border border-stone-300 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30 dark:border-pine-700 dark:bg-pine-900"
         >
           <option value="ALL">All assignees</option>
           {assignees.map((a) => (
@@ -144,7 +161,7 @@ export default function KanbanBoard({ boardId, columns }: Props) {
           ))}
         </select>
         {filtersActive && (
-          <p className="text-xs text-zinc-500">
+          <p className="rounded-full bg-amber-50 px-3 py-1.5 text-xs font-medium text-amber-800 ring-1 ring-amber-200 dark:bg-amber-950/60 dark:text-amber-200 dark:ring-amber-900">
             Drag &amp; drop is paused while filters are active.
           </p>
         )}
@@ -157,10 +174,11 @@ export default function KanbanBoard({ boardId, columns }: Props) {
         onDragEnd={handleDragEnd}
       >
         <div className="flex flex-1 items-start gap-4 overflow-x-auto p-6">
-          {columns.map((column) => (
+          {columns.map((column, index) => (
             <KanbanColumn
               key={column.id}
               column={column}
+              dotClass={COLUMN_DOTS[index % COLUMN_DOTS.length]}
               filtersActive={filtersActive}
               visible={visible}
               onEditCard={setEditingCard}
@@ -181,11 +199,13 @@ export default function KanbanBoard({ boardId, columns }: Props) {
 
 function KanbanColumn({
   column,
+  dotClass,
   filtersActive,
   visible,
   onEditCard,
 }: {
   column: ColumnWithCards;
+  dotClass: string;
   filtersActive: boolean;
   visible: (card: Card) => boolean;
   onEditCard: (card: Card) => void;
@@ -199,7 +219,7 @@ function KanbanColumn({
   return (
     <section
       ref={setNodeRef}
-      className="flex w-72 shrink-0 flex-col rounded-xl border border-zinc-200 bg-zinc-100/80 p-3 dark:border-zinc-800 dark:bg-zinc-900/70"
+      className="flex w-72 shrink-0 flex-col rounded-2xl border border-stone-200/80 bg-cream-100/70 p-3 shadow-sm dark:border-pine-800 dark:bg-pine-900/60"
     >
       <div className="mb-3 flex items-center justify-between gap-2 px-1">
         {renaming ? (
@@ -216,20 +236,21 @@ function KanbanColumn({
               autoFocus
               required
               aria-label="Column title"
-              className="w-full rounded-md border border-indigo-400 px-2 py-1 text-sm outline-none dark:bg-zinc-800"
+              className="w-full rounded-md border border-brand-400 px-2 py-1 text-sm outline-none dark:bg-pine-800"
             />
             <button
               type="submit"
-              className="rounded-md bg-indigo-600 px-2 text-sm font-medium text-white"
+              className="rounded-full bg-brand-600 px-3 py-1 text-sm font-medium text-white shadow-sm transition hover:bg-brand-500"
             >
               Save
             </button>
           </form>
         ) : (
           <>
-            <h2 className="truncate text-sm font-semibold">
-              {column.title}{" "}
-              <span className="font-normal text-zinc-500">
+            <h2 className="flex min-w-0 items-center gap-2 truncate font-display text-[15px] font-semibold">
+              <span aria-hidden className={`h-2.5 w-2.5 shrink-0 rounded-full ${dotClass}`} />
+              <span className="truncate">{column.title}</span>
+              <span className="shrink-0 rounded-full bg-white px-2 py-0.5 text-[11px] font-bold text-stone-500 ring-1 ring-stone-200 dark:bg-pine-800 dark:text-stone-300 dark:ring-pine-700">
                 {shownCards.length}
               </span>
             </h2>
@@ -239,7 +260,7 @@ function KanbanColumn({
                 onClick={() => setRenaming(true)}
                 title="Rename column"
                 aria-label={`Rename column ${column.title}`}
-                className="rounded px-1.5 py-0.5 text-xs text-zinc-500 hover:bg-zinc-200 hover:text-zinc-800 dark:hover:bg-zinc-800"
+                className="rounded-full px-1.5 py-0.5 text-xs text-stone-500 transition hover:bg-white hover:text-stone-800 dark:hover:bg-pine-800"
               >
                 ✎
               </button>
@@ -248,7 +269,7 @@ function KanbanColumn({
                   type="submit"
                   title="Delete column (cards inside are deleted too)"
                   aria-label={`Delete column ${column.title}`}
-                  className="rounded px-1.5 py-0.5 text-xs text-zinc-500 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950"
+                  className="rounded-full px-1.5 py-0.5 text-xs text-stone-500 transition hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950"
                 >
                   ✕
                 </button>
@@ -275,7 +296,7 @@ function KanbanColumn({
       </SortableContext>
 
       {shownCards.length === 0 && (
-        <p className="py-3 text-center text-xs text-zinc-500">
+        <p className="rounded-xl border border-dashed border-stone-300/80 px-3 py-4 text-center text-xs leading-relaxed text-stone-500 dark:border-pine-700 dark:text-stone-400">
           {column.cards.length === 0 ? "No cards yet." : "No cards match the filters."}
         </p>
       )}
@@ -286,7 +307,7 @@ function KanbanColumn({
             const res = await createCard(column.id, fd);
             if (res.ok) setAdding(false);
           }}
-          className="mt-2 space-y-2 rounded-lg bg-white p-3 shadow-sm dark:bg-zinc-800"
+          className="mt-2 space-y-2 rounded-xl bg-white p-3 shadow-md ring-1 ring-stone-200/80 dark:bg-pine-800 dark:ring-pine-700"
         >
           <input
             name="title"
@@ -294,19 +315,19 @@ function KanbanColumn({
             autoFocus
             placeholder="Card title"
             aria-label="Card title"
-            className="w-full rounded-md border border-zinc-300 bg-transparent px-2 py-1.5 text-sm outline-none focus:border-indigo-500 dark:border-zinc-700"
+            className="w-full rounded-md border border-stone-300 bg-transparent px-2 py-1.5 text-sm outline-none focus:border-brand-500 dark:border-pine-700"
           />
           <input
             name="assignee"
             placeholder="Assignee (optional)"
             aria-label="Assignee"
-            className="w-full rounded-md border border-zinc-300 bg-transparent px-2 py-1.5 text-sm outline-none focus:border-indigo-500 dark:border-zinc-700"
+            className="w-full rounded-md border border-stone-300 bg-transparent px-2 py-1.5 text-sm outline-none focus:border-brand-500 dark:border-pine-700"
           />
           <select
             name="priority"
             defaultValue="MEDIUM"
             aria-label="Priority"
-            className="w-full rounded-md border border-zinc-300 bg-transparent px-2 py-1.5 text-sm outline-none dark:border-zinc-700 dark:bg-zinc-800"
+            className="w-full rounded-md border border-stone-300 bg-transparent px-2 py-1.5 text-sm outline-none dark:border-pine-700 dark:bg-pine-800"
           >
             <option value="LOW">Low priority</option>
             <option value="MEDIUM">Medium priority</option>
@@ -315,14 +336,14 @@ function KanbanColumn({
           <div className="flex gap-2">
             <button
               type="submit"
-              className="rounded-md bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-indigo-500"
+              className="rounded-full bg-brand-600 px-3 py-1.5 text-sm font-medium text-white shadow-sm transition hover:bg-brand-500 active:scale-[0.98]"
             >
               Add card
             </button>
             <button
               type="button"
               onClick={() => setAdding(false)}
-              className="rounded-md px-3 py-1.5 text-sm hover:bg-zinc-200 dark:hover:bg-zinc-700"
+              className="rounded-full px-3 py-1.5 text-sm transition hover:bg-stone-100 dark:hover:bg-pine-700"
             >
               Cancel
             </button>
@@ -332,7 +353,7 @@ function KanbanColumn({
         <button
           type="button"
           onClick={() => setAdding(true)}
-          className="mt-2 rounded-lg px-3 py-2 text-left text-sm text-zinc-600 hover:bg-zinc-200/70 dark:text-zinc-400 dark:hover:bg-zinc-800"
+          className="mt-2 rounded-xl px-3 py-2 text-left text-sm font-medium text-stone-600 transition hover:bg-white/70 hover:text-brand-700 dark:text-stone-400 dark:hover:bg-pine-800 dark:hover:text-brand-300"
         >
           + Add a card
         </button>
@@ -365,27 +386,30 @@ function KanbanCard({
     <li
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
-      className={`rounded-lg border border-zinc-200 bg-white p-3 shadow-sm dark:border-zinc-800 dark:bg-zinc-800 ${
-        isDragging ? "opacity-50 shadow-lg" : ""
+      className={`rounded-xl border border-stone-200/80 border-l-4 ${PRIORITY_BORDER[card.priority]} bg-white p-3 shadow-sm transition duration-150 dark:border-pine-800 dark:bg-pine-800 ${
+        isDragging
+          ? "rotate-1 opacity-90 shadow-xl ring-2 ring-brand-400/60"
+          : "hover:-translate-y-0.5 hover:shadow-md"
       } ${disabled ? "" : "cursor-grab active:cursor-grabbing"}`}
     >
       <div {...attributes} {...listeners}>
         <div className="flex items-start justify-between gap-2">
-          <h3 className="text-sm font-medium leading-snug">{card.title}</h3>
+          <h3 className="text-sm font-semibold leading-snug">{card.title}</h3>
           <span
-            className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold ${PRIORITY_STYLE[card.priority]}`}
+            className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold tracking-wide ring-1 ${PRIORITY_STYLE[card.priority]}`}
           >
+            <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-current" />
             {card.priority}
           </span>
         </div>
         {card.description && (
-          <p className="mt-1 line-clamp-2 text-xs text-zinc-600 dark:text-zinc-400">
+          <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-stone-600 dark:text-stone-400">
             {card.description}
           </p>
         )}
         {card.assignee && (
-          <p className="mt-2 text-xs text-zinc-500">
-            <span className="mr-1 inline-flex h-5 w-5 items-center justify-center rounded-full bg-indigo-100 text-[10px] font-bold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
+          <p className="mt-2.5 flex items-center gap-1.5 text-xs font-medium text-stone-600 dark:text-stone-300">
+            <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-brand-100 text-[10px] font-bold text-brand-700 ring-1 ring-brand-200 dark:bg-brand-900/60 dark:text-brand-300 dark:ring-brand-800">
               {card.assignee.charAt(0).toUpperCase()}
             </span>
             {card.assignee}
@@ -395,7 +419,7 @@ function KanbanCard({
       <button
         type="button"
         onClick={onEdit}
-        className="mt-2 text-xs font-medium text-indigo-600 hover:underline"
+        className="mt-2.5 text-xs font-semibold text-brand-600 transition hover:text-brand-500 hover:underline dark:text-brand-400"
       >
         Edit
       </button>
@@ -412,7 +436,7 @@ function AddColumnForm({ boardId }: { boardId: string }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="w-72 shrink-0 rounded-xl border border-dashed border-zinc-300 px-4 py-3 text-left text-sm font-medium text-zinc-600 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-400 dark:hover:bg-zinc-900"
+        className="w-72 shrink-0 rounded-2xl border border-dashed border-stone-300 px-4 py-3 text-left text-sm font-medium text-stone-600 transition hover:border-brand-400 hover:bg-brand-50/50 hover:text-brand-700 dark:border-pine-700 dark:text-stone-400 dark:hover:border-brand-600 dark:hover:bg-pine-900 dark:hover:text-brand-300"
       >
         + Add another column
       </button>
@@ -424,7 +448,7 @@ function AddColumnForm({ boardId }: { boardId: string }) {
         const res = await createColumn(boardId, fd);
         if (res.ok) setOpen(false);
       }}
-      className="w-72 shrink-0 space-y-2 rounded-xl border border-zinc-200 bg-zinc-100/80 p-3 dark:border-zinc-800 dark:bg-zinc-900/70"
+      className="w-72 shrink-0 space-y-2 rounded-2xl border border-stone-200/80 bg-cream-100/70 p-3 shadow-sm dark:border-pine-800 dark:bg-pine-900/60"
     >
       <input
         name="title"
@@ -432,19 +456,19 @@ function AddColumnForm({ boardId }: { boardId: string }) {
         autoFocus
         placeholder="Column title"
         aria-label="Column title"
-        className="w-full rounded-md border border-zinc-300 bg-white px-2 py-1.5 text-sm outline-none focus:border-indigo-500 dark:border-zinc-700 dark:bg-zinc-800"
+        className="w-full rounded-md border border-stone-300 bg-white px-2 py-1.5 text-sm outline-none focus:border-brand-500 dark:border-pine-700 dark:bg-pine-800"
       />
       <div className="flex gap-2">
         <button
           type="submit"
-          className="rounded-md bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-indigo-500"
+          className="rounded-full bg-brand-600 px-3 py-1.5 text-sm font-medium text-white shadow-sm transition hover:bg-brand-500 active:scale-[0.98]"
         >
           Add column
         </button>
         <button
           type="button"
           onClick={() => setOpen(false)}
-          className="rounded-md px-3 py-1.5 text-sm hover:bg-zinc-200 dark:hover:bg-zinc-700"
+          className="rounded-full px-3 py-1.5 text-sm transition hover:bg-stone-100 dark:hover:bg-pine-700"
         >
           Cancel
         </button>
@@ -460,23 +484,23 @@ function CardModal({ card, onClose }: { card: Card; onClose: () => void }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+      className="fixed inset-0 z-50 flex animate-fade-in items-center justify-center bg-pine-950/60 p-4 backdrop-blur-sm"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-label="Edit card"
     >
       <div
-        className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl dark:bg-zinc-900"
+        className="w-full max-w-md animate-fade-up rounded-2xl bg-white p-6 shadow-2xl ring-1 ring-stone-200/80 dark:bg-pine-900 dark:ring-pine-700"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between">
-          <h2 className="text-lg font-semibold">Edit card</h2>
+          <h2 className="font-display text-xl font-semibold">Edit card</h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="rounded px-2 py-1 text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+            className="rounded-full px-2 py-1 text-stone-500 transition hover:bg-stone-100 dark:hover:bg-pine-800"
           >
             ✕
           </button>
@@ -497,7 +521,7 @@ function CardModal({ card, onClose }: { card: Card; onClose: () => void }) {
               name="title"
               defaultValue={card.title}
               required
-              className="w-full rounded-lg border border-zinc-300 bg-transparent px-3 py-2 text-sm outline-none focus:border-indigo-500 dark:border-zinc-700"
+              className="w-full rounded-lg border border-stone-300 bg-transparent px-3 py-2 text-sm outline-none focus:border-brand-500 dark:border-pine-700"
             />
           </div>
           <div>
@@ -509,7 +533,7 @@ function CardModal({ card, onClose }: { card: Card; onClose: () => void }) {
               name="description"
               defaultValue={card.description}
               rows={3}
-              className="w-full rounded-lg border border-zinc-300 bg-transparent px-3 py-2 text-sm outline-none focus:border-indigo-500 dark:border-zinc-700"
+              className="w-full rounded-lg border border-stone-300 bg-transparent px-3 py-2 text-sm outline-none focus:border-brand-500 dark:border-pine-700"
             />
           </div>
           <div className="grid grid-cols-2 gap-4">
@@ -521,7 +545,7 @@ function CardModal({ card, onClose }: { card: Card; onClose: () => void }) {
                 id="edit-priority"
                 name="priority"
                 defaultValue={card.priority}
-                className="w-full rounded-lg border border-zinc-300 bg-transparent px-3 py-2 text-sm outline-none dark:border-zinc-700 dark:bg-zinc-900"
+                className="w-full rounded-lg border border-stone-300 bg-transparent px-3 py-2 text-sm outline-none dark:border-pine-700 dark:bg-pine-900"
               >
                 <option value="LOW">Low</option>
                 <option value="MEDIUM">Medium</option>
@@ -537,7 +561,7 @@ function CardModal({ card, onClose }: { card: Card; onClose: () => void }) {
                 name="assignee"
                 defaultValue={card.assignee}
                 placeholder="Who is on it?"
-                className="w-full rounded-lg border border-zinc-300 bg-transparent px-3 py-2 text-sm outline-none focus:border-indigo-500 dark:border-zinc-700"
+                className="w-full rounded-lg border border-stone-300 bg-transparent px-3 py-2 text-sm outline-none focus:border-brand-500 dark:border-pine-700"
               />
             </div>
           </div>
@@ -558,7 +582,7 @@ function CardModal({ card, onClose }: { card: Card; onClose: () => void }) {
                 <button
                   type="button"
                   onClick={() => setConfirmDelete(false)}
-                  className="rounded-md px-2.5 py-1 text-xs hover:bg-zinc-200 dark:hover:bg-zinc-800"
+                  className="rounded-md px-2.5 py-1 text-xs hover:bg-stone-200 dark:hover:bg-pine-800"
                 >
                   Keep it
                 </button>
@@ -574,7 +598,7 @@ function CardModal({ card, onClose }: { card: Card; onClose: () => void }) {
             )}
             <button
               type="submit"
-              className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500"
+              className="rounded-full bg-brand-600 px-4 py-2 text-sm font-semibold text-white shadow-md shadow-brand-600/25 transition hover:bg-brand-500 active:scale-[0.98]"
             >
               Save changes
             </button>
